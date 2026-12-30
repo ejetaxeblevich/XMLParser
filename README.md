@@ -9,7 +9,7 @@
 **Lua 5.0**
 
 <a href="https://github.com/ejetaxeblevich/XMLParser/releases"><img src="https://img.shields.io/badge/Статус-Произведен-orange?style=for-the-badge" alt="XMLParserStatus"/></a> 
-<a href="https://github.com/ejetaxeblevich/XMLParser/releases/tag/260719a"><img src="https://img.shields.io/badge/Последняя%20версия-1.2.3-blue?style=for-the-badge" alt="XMLParserVersion"/></a> 
+<a href="https://github.com/ejetaxeblevich/XMLParser/releases/tag/261230a"><img src="https://img.shields.io/badge/Последняя%20версия-1.3-blue?style=for-the-badge" alt="XMLParserVersion"/></a> 
 <a href="https://tooomm.github.io/github-release-stats"><img src="https://img.shields.io/github/downloads/ejetaxeblevich/XMLParser/total?label=%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&amp;color=green&amp;style=for-the-badge" alt="XMLParserDownloads"/></a> 
 
 <img src="exm_xmlparser_demo.jpg" alt="exm_xmlparser_demo_jpg" width="800" />
@@ -166,9 +166,11 @@ end
 
 - ***НАСТОЯТЕЛЬНО РЕКОМЕНДУЕТСЯ*** перед работой ознакомиться с памятками ниже ***[Что такое "дерево"]***, ***[Что такое "объект"]*** и ***[Что такое "поле текста"]*** в понимании этого lua-модуля. *В противном случае гарантия правильной работы говно-парсера аннулируется.*
 
-- **КАТЕГОРИЧЕСКИ ЗАПРЕЩАЕТСЯ** использовать в именах, значениях и прочих ключах следующие символы: `</>"`. А также рекомендуется отказаться от прочих управляющих и неэкранированных уникальных символов: `\\`,`\"`,`'`,`?`,`[`,`]`,`(`,`)`,`.`,`^`,`$`,`*`,`+`,`-`,`%`. *В противном случае гарантия правильной работы говно-парсера аннулируется.*
+- **КАТЕГОРИЧЕСКИ ЗАПРЕЩАЕТСЯ** использовать в именах, значениях и прочих ключах следующий символ: `"`. *В противном случае работа говно-парсера будет нарушена.*
 
 - **КАТЕГОРИЧЕСКИ ЗАПРЕЩАЕТСЯ** использовать этот lua-модуль на файлах, размещаемых вне игры и модификации! Нет, нельзя! *Только Ex Machina и только модификации к ней!*
+
+- **Запрещается** размещать в файле более одного элемента в одну строку! *В противном случае работа говно-парсера будет нарушена.*
 
 - **Запрещается** создавать полностью одинаковые деревья с идентичными тегами и именами, даже внутри разных деревьев. *В противном случае гарантия правильной работы говно-парсера аннулируется.*
 
@@ -176,7 +178,9 @@ end
 
 - Не рекомендуется использовать этот lua-модуль на важных игровых xml файлах, так как в ходе внезапной неправильной работы парсера сломаете игру. *Делайте такие действия с осторожностью, либо проведите тестирование своего скрипта на подопытном файле.*
 
-- Не рекомендуется использовать этот lua-модуль на сложных xml структурах.    
+- Не рекомендуется использовать этот lua-модуль на сложных xml структурах.
+
+- Закомментированные элементы и теги внутри комментариев игнорируются.
 
 - ***ЗАПРЕЩАЕТСЯ*** использовать этот lua-модуль в своих модах без указания авторства. А то натравлю порчу и наколдую недельный понос 😡 
 *Шутка 💋*
@@ -229,6 +233,11 @@ Class XMLParser
     [M] bool IsFileOpen( file descriptor )
     /* Проверяет, открыт ли файл в памяти по этому дескриптору */
 
+    [M] bool IsFileUsed( string path_to_file )
+    /* Проверяет, работает ли сейчас парсер с файлом по этому пути.
+    
+       Любым файлом, если path_to_file = nil */
+
     [M] string ReadFile( const char* path_to_file )
     /* Читает файл и возвращает все его содержимое как одну строку */
 
@@ -253,6 +262,19 @@ Class XMLParser
 
     [M] void AutoUpdateTree( bool Value )
     /* Включает/отключает автоматическое обновление дерева TREE при каждом вызове дочерних методов TREE */
+
+
+    /* Управление сессиями */
+    
+    [M] bool pushSession()
+    /* Запоминает текущую сессию парсера (файл, Tree(), несохраненные правки) и начинает новую.
+    
+       Необходимо для библиотек/внешних скриптов, которые хотят поработать со своим файлом, когда другой скрипт может использовать парсер */
+    
+    [M] bool popSession()
+    /* Закрывает текущую сессию (сначала сохраните изменения!)
+    
+       и восстанавливает сессию, ранее сохраненную в pushSession() в точности как она была */
 
 
     /* Универсальные функции */
@@ -377,6 +399,35 @@ Class XMLParser
             /* Помещает найденное дерево внутри дерева в TREE (новое дерево становится активным).
 
                Пользовательские ключи задаются в PARSER.KEYS */
+
+            [M] bool&int AddCommentNearItem( string comment, table itemParams or "self" )
+            /* Добавляет комментарий [<!-- -->] над элементом (ближайшим к нему).
+            
+               itemParams = {_itemClass, _itemTag, Name/Id} или само дерево "self".
+               
+               Возвращает успешность и номер строки */
+            
+            [M] table GetCommentsNearItem( table itemParams )
+            /* Возвращает комментарии элемента строками сверху вниз, где ближайший к элементу - последний.
+            
+               Комментарии элемента это идущие подряд комментарии ровно над ним, без пустых строк.
+               
+               nil - если элемент не найден */
+            
+            [M] bool EditCommentNearItem( string newComment, table itemParams, string or int oldComment )
+            /* Меняет комментарий элемента.
+            
+               oldComment - текст заменяемого комментария или его номер сверху (1 - самый верхний).
+               Без oldComment меняется ближайший к элементу.
+               
+               nil - если элемент или комментарий не найден */
+
+            [M] int RemoveCommentNearItem( table itemParams, string or int comment )
+            /* Удаляет комментарий элемента по тексту или номеру сверху.
+            
+               БЕЗ comment удаляет ВСЕ комментарии над элементом.
+               
+               Возвращает количество удаленных комментариев, nil - если ничего не удалено */
 
             [M] bool Add( table itemParams, bool Enters, bool Spaces, table includeKeysForSort )
             /* Добавляет новый item в дерево.
@@ -581,11 +632,6 @@ Class XMLParser
               [.AsHex] - возвращает Hex-содержимое файла,
               [.AsASCII] - возвращает ASCII-содержимое файла */
 
-    [M] bool AddCommentNearItem( string comment, table itemParams )
-    /* Добавляет комментарий над элементом.
-
-       Используйте [XMLParser:Tree( table treeParams ):init()] перед выполнением команды */
-
     [M] string GetLineWithContent( int line, string Content )
     /* Возвращает строку и ее номер из файла,
        ищет первое совпадение по Content, если указан (поддержка регулярных выражений).
@@ -661,6 +707,11 @@ Class XMLParser
 
            Используйте [XMLParser:init()] перед выполнением команд */
         {
+            [M] bool Exists()
+            /* Возвращает true, если триггер с таким именем есть в файле.
+            
+               Если триггера нет, доступен только Add() и остальные методы возвращают nil */
+
             [M] bool Add( int Active, table Events, table Script)
             /* Добавляет триггер с именем TriggerName, ивентами Events и скриптом Script.
 
@@ -790,6 +841,16 @@ if XMLParser then       --> Получаем объект парсера lua-м�
         file:close()     --> Вручную закрываем файл, так как мы только узнали оттуда информацию и ничего не изменили. Не закрыть файл нельзя - он будет оставаться в памяти игры и другие программы не смогут получить к нему доступ. Если бы меняли, использовали бы [XMLParser:save()] - он и сохранит и закроет файл
     end
 end
+```
+
+### Пример использования сессии
+
+```lua
+XMLParser:pushSession()    --> Сохраняете чей-либо прогресс и создаете свою сессию.
+
+--Здесь вы используете парсер как вам угодно, не очищая его память.
+
+XMLParser:popSession()     --> Восстанавливаете чей-либо прогресс, что был сохранен выше.
 ```
 
 <a id="exampleParams_ru"></a>
@@ -1088,9 +1149,11 @@ After loading the module into the game, you can initialize its operation using t
 
 - ***STRONGLY RECOMMENDED*** to read the notes below before working ***[What is a "tree"]***, ***[ What is an "object"]*** and ***[What is a "text field"]*** in understanding this the lua module. *Otherwise, the guarantee of the correct operation of the shit parser is canceled.*
 
-- **STRICTLY FORBIDDEN** to use the following characters in names, values and other keys: `</>"`. It is also recommended to discard other control and unshielded unique characters: `\\`,`\"`,`'`,`?`,`[`,`]`,`(`,`)`,`.`,`^`,`$`,`*`,`+`,`-`,`%`. *Otherwise, the guarantee of the correct operation of the shit parser is canceled.*
+- **STRICTLY FORBIDDEN** to use the following character in names, values and other keys: `"`. *Otherwise, the operation of the crappy parser will be disrupted.*
 
 - **STRICTLY FORBIDDEN** to use this lua module on files hosted outside the game and modification! No, you can't! *Only Ex Machina and only modifications to it!*
+
+- **Forbidden** to place more than one element on a single line in the file! *Otherwise, the guarantee of the correct operation of the shit parser is canceled.*
 
 - **Forbidden** to create completely identical trees with identical tags and names, even inside different trees. *Otherwise, the guarantee of the correct operation of the shit parser is canceled.*
 
@@ -1098,7 +1161,9 @@ After loading the module into the game, you can initialize its operation using t
 
 - It is not recommended to use this lua module on important game xml files, as you will break the game if the parser suddenly malfunctions. *Do this with caution, or test your script on a test file.*
 
-- It is not recommended to use this lua module on complex xml structures. 
+- It is not recommended to use this lua module on complex xml structures.
+
+- Commented elements and tags within comments are ignored.
 
 - ***FORBIDDEN*** to use this lua module in your mods without attribution. Otherwise, I'll set off a spell and conjure up a week's diarrhea. 
 *A joke 💋*
@@ -1151,6 +1216,11 @@ Class XMLParser
     [M] bool IsFileOpen( file descriptor )
     /* Checks whether a file is open in memory using this descriptor */
 
+    [M] bool IsFileUsed( string path_to_file )
+    /* Checks whether the parser is currently working with the file at this path.
+    
+       Any file, if path_to_file = nil */
+
     [M] string ReadFile( const char* path_to_file )
     /* Reads the file and returns all its contents as a single line */
 
@@ -1175,6 +1245,19 @@ Class XMLParser
 
     [M] void AutoUpdateTree( bool Value )
     /* Enables/disables automatic updating of the TREE tree every time child TREE methods are called */
+
+
+    /* Session managment */
+    
+    [M] bool pushSession()
+    /* It saves the current parser session (file, Tree(), unsaved edits) and starts a new one.
+    
+       This is necessary for libraries/external scripts that want to work with their own file when another script may be using the parser */
+    
+    [M] bool popSession()
+    /* Closes the current session (save your changes first!)
+
+       and restores the session previously saved in pushSession(), exactly as it was */
 
 
     /* Universal functions */
@@ -1299,6 +1382,35 @@ Class XMLParser
             /* Places the found tree inside the tree in the TREE (the new tree becomes active).
 
                User keys are set in PARSER.KEYS */
+
+            [M] bool&int AddCommentNearItem( string comment, table itemParams or "self" )
+            /* Adds a comment [<!-- -->] above the element (the closest one to it).
+            
+               itemParams = {_itemClass, _itemTag, Name/Id} or the tree itself "self".
+               
+               Returns success and line number */
+            
+            [M] table GetCommentsNearItem( table itemParams )
+            /* Returns the element’s comments as lines, from top to bottom, with the closest comment to the element being the last one.
+            
+               The element’s comments are the consecutive comments directly above it, without empty lines.
+               
+               nil - if the element is not found */
+            
+            [M] bool EditCommentNearItem( string newComment, table itemParams, string or int oldComment )
+            /* Changes the element’s comment.
+            
+               oldComment - the text of the comment to be replaced or its number from the top (1 - the topmost).
+               Without oldComment, the comment closest to the element is changed.
+               
+               nil - if the element or comment is not found. */
+
+            [M] int RemoveCommentNearItem( table itemParams, string or int comment )
+            /* Deletes the comment of an element based on the text or the number above.
+            
+               WITHOUT comment deletes ALL comments above the element.
+               
+               Returns the number of deleted comments, or nil if nothing was deleted */
 
             [M] bool Add( table itemParams, bool Enters, bool Spaces, table includeKeysForSort )
             /* Adds a new item to the tree.
@@ -1502,11 +1614,6 @@ Class XMLParser
        Returns the file size in bytes, kilobytes, and megabytes.
               [.AsHex] - returns the Hex content of the file,
               [.AsASCII] - returns the ASCII contents of the file */
-
-    [M] bool AddCommentNearItem( string comment, table itemParams )
-    /* Adds a comment above the element.
-
-       Use [XMLParser:Tree( table treeParams):init()] before executing the command */
 
     [M] string GetLineWithContent( int line, string Content )
     /* Returns a string and its number from a file,
@@ -1712,6 +1819,16 @@ if XMLParser then   --> We get the lua module parser object loaded using the cod
         file:close()     --> We close the file manually, as we only learned the information from there and did not change anything. It is impossible not to close the file - it will remain in the game's memory and other programs will not be able to access it. If you were changing it, you would use [XMLParser:save()] - it will save and close the file.
     end
 end
+```
+
+### Example of using a session
+
+```lua
+XMLParser:pushSession()    --> You save someone’s progress and create your own session.
+
+--Here, you use the parser as you see fit, without clearing its memory.
+
+XMLParser:popSession()     --> You restore someone’s progress that was saved earlier.
 ```
 
 <a id="exampleParams_en"></a>
