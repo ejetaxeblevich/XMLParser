@@ -8,7 +8,7 @@
 
 **Lua 5.0**
 
-<a href="https://github.com/ejetaxeblevich/XMLParser/releases"><img src="https://img.shields.io/badge/Статус-Произведен-orange?style=for-the-badge" alt="XMLParserStatus"/></a> 
+<a href="https://github.com/ejetaxeblevich/XMLParser/releases"><img src="https://img.shields.io/badge/Статус-Вышел-yellow?style=for-the-badge" alt="XMLParserStatus"/></a> 
 <a href="https://github.com/ejetaxeblevich/XMLParser/releases/tag/261230a"><img src="https://img.shields.io/badge/Последняя%20версия-1.3-blue?style=for-the-badge" alt="XMLParserVersion"/></a> 
 <a href="https://tooomm.github.io/github-release-stats"><img src="https://img.shields.io/github/downloads/ejetaxeblevich/XMLParser/total?label=%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&amp;color=green&amp;style=for-the-badge" alt="XMLParserDownloads"/></a> 
 
