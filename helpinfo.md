@@ -26,6 +26,10 @@
       <td><a href="#howToUseTable_ru">"Что мне делать с table?"</a></td>
       <td><a href="#howToUseTable_en">"What should I do with the table?"</a></td>
     </tr>
+    <tr>
+      <td><a href="#mySciptsLagging_ru">"Я написал скрипты с парсером, а они тормозят игру!"</a></td>
+      <td><a href="#mySciptsLagging_en">"I wrote scripts with a parser, but they're slowing down the game!"</a></td>
+    </tr>
   </tbody>
 </table>
 
@@ -42,7 +46,11 @@
 
 Если вы уже имеете базовые знания и можете визуально отличить `lua` от `c++`, ознакомились с [общим ReadMe у XMLParser](https://github.com/ejetaxeblevich/XMLParser/blob/main/README.md), тогда вы уже большой молодец!
 
-<a id="howToGet_ru"></a><a href="#top">Наверх ↑</a>
+<a id="howToGet_ru"></a>
+
+<div align="right">
+  <a href="#top">Наверх ↑</a>
+</div>
 
 # "Как получить информацию?"
 ## Вспомним приведенный пример из общего ReadMe:
@@ -98,7 +106,11 @@ end
 ```
 то может очень сильно озадачить строго возвращаемый тип данных у множества других функций.
 
-<a id="whatThisFunction_ru"></a><a href="#top">Наверх ↑</a>
+<a id="whatThisFunction_ru"></a>
+
+<div align="right">
+  <a href="#top">Наверх ↑</a>
+</div>
 
 ## Посмотрим внимательно на список публичных функций
 А точнее на буковки после *загадочного* `[M]` и перед самой функцией:
@@ -135,7 +147,11 @@ end
 local myTrigger_tbl = XMLParser:ReadFromBigfile('data\\maps\\r2m1\\triggers.xml', "trigger", "Name", "trStartMap", 1, 2)
 ```
 
-<a id="howToUseTable_ru"></a><a href="#top">Наверх ↑</a>
+<a id="howToUseTable_ru"></a>
+
+<div align="right">
+  <a href="#top">Наверх ↑</a>
+</div>
 
 ## Но основная сложность - это в чтении таблиц, верно?
 Давайте разберемся как использовать `table`.
@@ -203,7 +219,34 @@ end
 
 ***ВСЕ ЦИКЛЫ НАГРУЖАЮТ ИГРУ*** в зависимости от количества итераций (тысячи+) и операций внутри тела цикла. Очень нежелательны циклы в циклах, *но кто ими вообще злоупотребляет? :))))*
 
-<a href="#top">Наверх ↑</a>
+<a id="mySciptsLagging_ru"></a>
+
+<div align="right">
+  <a href="#top">Наверх ↑</a>
+</div>
+
+# "Я написал скрипты с парсером, а они тормозят игру!"
+
+Начнем с того, что функции парсера различаются по способам разбора файла - одни экономят ресурсы игры и быстры, а другие прожорливы и подробны. Конкретно вы какие используете? И как именно?
+
+Возможно для вашей задачи следует сменить функции на менее затратные? Прислушайтесь, особенно если вы только читаете файлы без их редактирования.
+
+> Начиная с версии [v1.3](https://github.com/ejetaxeblevich/XMLParser/releases/tag/261230a) парсер сменил основную систему разбора структур, поэтому его скорость возросла в 4 раза.
+
+Вот условные оценки нагрузки парсера на игру:
+
+| Методы | Затраты ресурсов |
+|-----------|----------|
+|`IsFileExists()`<br>`IsFileUsed()`<br>`ReadFile()`|Околонулевые|
+|`ReadFromBigfile()`<br>`QuickGet()`<br>`QuickSet()`<br>`QuickParseLine()`|Низкие|
+|`GetItemFromFile()`<br>`RemoveItemFromFile()`<br>`SetItemValueInFile()`|Средние|
+|`trigger()`<br>`Tree()`|Высокие|
+
+Помните, что каждый вызов функции - что-то да создает в памяти игры СНОВА. *Это особенно критично для циклов for/while/repeat!*
+
+<div align="right">
+  <a href="#top">Наверх ↑</a>
+</div>
 
 ----
 
@@ -218,7 +261,11 @@ Or read the lessons on lua Ex Machina for the youngest: [Text Help (RU)](https:/
 
 If you already have basic knowledge and can visually distinguish `lua` from `c++`, check out the [XMLParser general ReadMe](https://github.com/ejetaxeblevich/XMLParser/blob/main/README.md), then you're already doing a great job!
 
-<a id="howToGet_en"></a><a href="#top">Go up ↑</a>
+<a id="howToGet_en"></a>
+
+<div align="right">
+  <a href="#top">Go up ↑</a>
+</div>
 
 # "How do I get information?"
 ## Let's recall the given example from the general ReadMe:
@@ -274,7 +321,11 @@ Okay, if the different interpretations are relatively clear (for the functions t
 ```
 but it can be very confusing to have a strictly returned data type in many other functions.
 
-<a id="whatThisFunction_en"></a><a href="#top">Go up ↑</a>
+<a id="whatThisFunction_en"></a>
+
+<div align="right">
+  <a href="#top">Go up ↑</a>
+</div>
 
 ## Let's take a closer look at the list of public functions
 Or rather, the letters after the *mysterious* `[M]` and before the function itself:
@@ -311,7 +362,11 @@ It will be used as:
 local myTrigger_tbl = XMLParser:ReadFromBigfile('data\\maps\\r2m1\\triggers.xml', "trigger", "Name", "trStartMap", 1, 2)
 ```
 
-<a id="howToUseTable_en"></a><a href="#top">Go up ↑</a>
+<a id="howToUseTable_en"></a>
+
+<div align="right">
+  <a href="#top">Go up ↑</a>
+</div>
 
 ## But the main difficulty is reading the tables, right?
 Let's figure out how to use `table`.
@@ -379,5 +434,31 @@ end
 
 ***ALL THE LOOPS OVERLOAD THE GAME*** depending on the number of iterations (thousands+) and operations inside the loop body. Cycles within cycles are highly undesirable, *but who abuses them at all? :))))*
 
-<a href="#top">Go up ↑</a>
+<a id="mySciptsLagging_en"></a>
 
+<div align="right">
+  <a href="#top">Go up ↑</a>
+</div>
+
+# "I wrote scripts with a parser, but they're slowing down the game!"
+
+To begin with, the parser functions differ in terms of how they parse the file - some save game resources and are fast, while others are resource‑intensive and detailed. Which ones do you use specifically? And how exactly?
+
+Perhaps for your task, you should switch to less resource‑intensive functions? Take a closer look, especially if you're only reading files without editing them.
+
+> Starting from version [v1.3](https://github.com/ejetaxeblevich/XMLParser/releases/tag/261230a) parser has changed its main structure parsing system, which is why its speed has increased fourfold.
+
+Here are the conditional estimates of the parser's load on the game:
+
+| Methods | Resource consumption |
+|-----------|----------|
+|`IsFileExists()`<br>`IsFileUsed()`<br>`ReadFile()`|Near‑zero|
+|`ReadFromBigfile()`<br>`QuickGet()`<br>`QuickSet()`<br>`QuickParseLine()`|Low|
+|`GetItemFromFile()`<br>`RemoveItemFromFile()`<br>`SetItemValueInFile()`|Medium|
+|`trigger()`<br>`Tree()`|High|
+
+Remember that every function call creates something in the game's memory AGAIN. *This is especially critical for for/while/repeat loops!*
+
+<div align="right">
+  <a href="#top">Go up ↑</a>
+</div>
