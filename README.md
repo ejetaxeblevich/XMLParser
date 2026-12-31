@@ -1391,14 +1391,14 @@ Class XMLParser
                Returns success and line number */
             
             [M] table GetCommentsNearItem( table itemParams )
-            /* Returns the element’s comments as lines, from top to bottom, with the closest comment to the element being the last one.
+            /* Returns the element's comments as lines, from top to bottom, with the closest comment to the element being the last one.
             
-               The element’s comments are the consecutive comments directly above it, without empty lines.
+               The element's comments are the consecutive comments directly above it, without empty lines.
                
                nil - if the element is not found */
             
             [M] bool EditCommentNearItem( string newComment, table itemParams, string or int oldComment )
-            /* Changes the element’s comment.
+            /* Changes the element's comment.
             
                oldComment - the text of the comment to be replaced or its number from the top (1 - the topmost).
                Without oldComment, the comment closest to the element is changed.
@@ -1824,11 +1824,11 @@ end
 ### Example of using a session
 
 ```lua
-XMLParser:pushSession()    --> You save someone’s progress and create your own session.
+XMLParser:pushSession()    --> You save someone's progress and create your own session.
 
 --Here, you use the parser as you see fit, without clearing its memory.
 
-XMLParser:popSession()     --> You restore someone’s progress that was saved earlier.
+XMLParser:popSession()     --> You restore someone's progress that was saved earlier.
 ```
 
 <a id="exampleParams_en"></a>
